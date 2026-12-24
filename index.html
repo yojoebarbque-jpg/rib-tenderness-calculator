@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rib Tenderness">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Rib Tenderness Calculator</title>
+<style>
+:root{color-scheme:dark;--bg:#111;--panel:#1e1e1e;--line:#383838;--gold:#e8ad45;--muted:#b8b8b8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f3eb;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:720px;margin:auto;padding:22px 16px 44px}
+header{text-align:center;padding:12px 0 22px}
+.kicker{color:var(--gold);font-weight:800;letter-spacing:.18em;font-size:12px}
+h1{font-size:clamp(27px,7vw,39px);line-height:1.05;margin:10px 0}
+header p{color:var(--muted);margin:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 16px}
+button,.tab{border:1px solid var(--line);background:#292929;color:#fff;border-radius:12px;padding:13px;font-weight:700;font-size:15px}
+.tab.active{background:var(--gold);color:#171717;border-color:var(--gold)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+h2{font-size:20px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;color:#dedbd4;font-size:13px;font-weight:650;margin-bottom:6px}
+input,select{width:100%;background:#111;color:white;border:1px solid #484848;border-radius:10px;padding:13px 10px;font-size:17px;min-width:0}
+.field{margin-bottom:14px}
+.unit{color:var(--muted);font-size:12px;margin-top:5px}
+.primary{width:100%;background:var(--gold);color:#171717;border:0;margin-top:4px;padding:15px}
+.secondary{width:100%;margin-top:9px}
+.result{display:none;text-align:center}
+.result.show{display:block}
+.result .eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);font-weight:800}
+.score{font-size:54px;line-height:1.1;font-weight:850;color:var(--gold);margin:8px}
+.band{font-size:18px;font-weight:750;margin-bottom:8px}
+.result p{color:#d1cec7;line-height:1.45}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+.hidden{display:none}
+footer{text-align:center;color:#858585;font-size:12px;padding:18px 8px}
+@media(max-width:430px){main{padding:16px 13px 34px}.panel{padding:15px}.grid{gap:9px}input,select{font-size:16px;padding:12px 8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="kicker">BBQ COOKING TOOL</div>
+ <h1>Rib Tenderness<br>Calculator</h1>
+ <p>A simple planning aid for your next rack.</p>
+</header>
+
+<div class="tabs">
+ <button class="tab active" id="tabEstimate" type="button">Estimate Tenderness</button>
+ <button class="tab" id="tabPlan" type="button">Plan a Hold</button>
+</div>
+
+<section class="panel" id="estimatePanel">
+ <h2>Cooking details</h2>
+ <div class="grid">
+  <div class="field"><label for="pit">Pit temperature</label><input id="pit" type="number" inputmode="decimal" value="250" min="150" max="400"><div class="unit">°F smoker temperature</div></div>
+  <div class="field"><label for="meat">Estimated meat temperature</label><input id="meat" type="number" inputmode="decimal" value="195" min="120" max="215"><div class="unit">°F internal temperature</div></div>
+  <div class="field"><label for="cookHours">Cook time</label><input id="cookHours" type="number" inputmode="decimal" value="5" min="0" max="24" step=".25"><div class="unit">Hours</div></div>
+  <div class="field"><label for="holdTemp">Hold temperature</label><input id="holdTemp" type="number" inputmode="decimal" value="150" min="100" max="200"><div class="unit">°F holding environment</div></div>
+  <div class="field"><label for="holdHours">Hold time</label><input id="holdHours" type="number" inputmode="decimal" value="1" min="0" max="12" step=".25"><div class="unit">Hours</div></div>
+ </div>
+ <button class="primary" id="calculate" type="button">Estimate tenderness</button>
+ <button class="secondary" id="reset" type="button">Reset values</button>
+</section>
+
+<section class="panel result" id="result">
+ <div class="eyebrow">ROUGH TENDERNESS PLANNING INDEX</div>
+ <div class="score" id="score">—</div>
+ <div class="band" id="band">Enter your cook details</div>
+ <p id="explain">This is an experimental planning estimate, not a measurement of actual tenderness.</p>
+ <p class="note">Rib tenderness varies with cut, animal, thickness, moisture loss, wrapping, and individual preference. Always confirm doneness by feel (such as probe resistance and bend), not this number alone.</p>
+</section>
+
+<section class="panel hidden" id="planPanel">
+ <h2>Plan your holding period</h2>
+ <p class="note">Choose a holding temperature and duration. This tool provides a reminder about safe hot holding, not a prediction of tenderness.</p>
+ <div class="grid">
+  <div class="field"><label for="planTemp">Holding temperature</label><input id="planTemp" type="number" value="150" min="100" max="200"><div class="unit">°F</div></div>
+  <div class="field"><label for="planHours">Holding duration</label><input id="planHours" type="number" value="1" min="0" max="12" step=".25"><div class="unit">Hours</div></div>
+ </div>
+ <button class="primary" id="checkHold" type="button">Check holding plan</button>
+ <div id="holdResult" class="note" style="margin-top:14px"></div>
+</section>
+
+<section class="panel">
+ <h2>Important note</h2>
+ <p class="note">This is an independently designed prototype. Its tenderness index uses a simple, illustrative time-and-temperature heuristic and has not been scientifically validated against sensory testing. It should not be used for food-safety decisions. For hot holding, follow current food-safety guidance; in the U.S., hot-held food is generally maintained at 135°F or above. Use a calibrated food thermometer and follow local requirements.</p>
+</section>
+<footer>Rib Tenderness Calculator · Independent prototype</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function number(id){return Number($(id).value)}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function showError(msg){alert(msg)}
+function estimate(){
+ const pit=number('pit'), meat=number('meat'), cook=number('cookHours'), hold=number('holdHours'), ht=number('holdTemp');
+ if([pit,meat,cook,hold,ht].some(v=>!Number.isFinite(v)) || pit<150||pit>400||meat<120||meat>215||cook<0||cook>24||hold<0||hold>12||ht<100||ht>200){showError('Please enter values within the ranges shown.');return}
+ // Deliberately simple, illustrative heuristic; not a validated meat-science model.
+ const cookFactor=clamp((meat-150)/45,0,1.15)*clamp((pit-175)/100,.25,1.15);
+ const holdFactor=clamp((ht-120)/55,0,1.0);
+ const exposure=cook*cookFactor + hold*holdFactor*.45;
+ const index=Math.round(100*(1-Math.exp(-exposure/5.2)));
+ let label,detail;
+ if(index<35){label='Likely firm';detail='The entered time/temperature exposure is relatively low in this rough model.'}
+ else if(index<60){label='Moving toward tender';detail='Consider checking the rack by feel; the model cannot account for the actual meat.'}
+ else if(index<80){label='Tenderness zone';detail='The model suggests substantial exposure. Check bend and probe resistance before serving.'}
+ else{label='Very high exposure';detail='The model suggests extended exposure; watch for drying or ribs becoming too soft.'}
+ $('score').textContent=index+'/100';$('band').textContent=label;$('explain').textContent=detail;$('result').classList.add('show');
+}
+$('calculate').addEventListener('click',estimate);
+$('reset').addEventListener('click',()=>{[['pit',250],['meat',195],['cookHours',5],['holdTemp',150],['holdHours',1]].forEach(([id,v])=>$(id).value=v);$('result').classList.remove('show')});
+$('tabEstimate').addEventListener('click',()=>{ $('estimatePanel').classList.remove('hidden');$('result').classList.remove('hidden');$('planPanel').classList.add('hidden');$('tabEstimate').classList.add('active');$('tabPlan').classList.remove('active')});
+$('tabPlan').addEventListener('click',()=>{$('estimatePanel').classList.add('hidden');$('result').classList.add('hidden');$('planPanel').classList.remove('hidden');$('tabPlan').classList.add('active');$('tabEstimate').classList.remove('active')});
+$('checkHold').addEventListener('click',()=>{const t=number('planTemp'),h=number('planHours');if(!Number.isFinite(t)||!Number.isFinite(h)||t<100||t>200||h<0||h>12){showError('Please enter values within the ranges shown.');return} $('holdResult').textContent=t>=135?'At or above 135°F. This meets the commonly used U.S. hot-holding minimum; verify applicable local rules and monitor with a food thermometer.':'Below 135°F. This is below the commonly used U.S. hot-holding minimum. Review food-safety guidance before holding food at this temperature.'});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body></html>
